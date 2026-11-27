@@ -1,0 +1,98 @@
+[
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v1",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v1.pt",
+    "device": "cpu",
+    "parameters": 108032,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 120.0,
+      "train_loss": 1.9054633140563966,
+      "val_loss": 2.8827158927917482,
+      "train_ppl": 6.722521544944617,
+      "val_ppl": 17.862720594944676
+    },
+    "timestamp": "2026-11-27T12:58:52.130795+00:00"
+  },
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v1",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v1.pt",
+    "device": "cpu",
+    "parameters": 109248,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 300.0,
+      "train_loss": 1.9380947828292847,
+      "val_loss": 1.9523699283599854,
+      "train_ppl": 6.945505660404069,
+      "val_ppl": 7.04536482074649
+    },
+    "timestamp": "2026-11-27T13:17:14.189846+00:00"
+  },
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v1",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v1.pt",
+    "device": "cpu",
+    "parameters": 352512,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 800.0,
+      "train_loss": 0.5944145441055297,
+      "val_loss": 1.7426485776901246,
+      "train_ppl": 1.811969805961923,
+      "val_ppl": 5.71245328033729
+    },
+    "timestamp": "2026-11-27T13:25:48.002782+00:00"
+  },
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v2",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v2.pt",
+    "device": "cpu",
+    "parameters": 109696,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 60.0,
+      "train_loss": 2.6840068817138674,
+      "val_loss": 3.71767144203186,
+      "train_ppl": 14.643651278612033,
+      "val_ppl": 41.16841935965798
+    },
+    "timestamp": "2026-11-27T13:37:43.619762+00:00"
+  },
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v2",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v2.pt",
+    "device": "cpu",
+    "parameters": 109696,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 60.0,
+      "train_loss": 2.6840068817138674,
+      "val_loss": 3.71767144203186,
+      "train_ppl": 14.643651278612033,
+      "val_ppl": 41.16841935965798
+    },
+    "timestamp": "2026-11-27T13:38:15.562412+00:00"
+  },
+  {
+    "model_name": "personal_mini_gpt",
+    "version": "v2",
+    "checkpoint": "C:\\Users\\agnaey\\Documents\\new project\\AI\\personal_ai\\models\\checkpoints\\personal_mini_gpt_v2.pt",
+    "device": "cpu",
+    "parameters": 109696,
+    "fine_tuned_from": null,
+    "final_metrics": {
+      "step": 101.0,
+      "train_loss": 2.4775898933410643,
+      "val_loss": 3.7755828380584715,
+      "train_ppl": 11.912519350213076,
+      "val_ppl": 43.62292600930448
+    },
+    "timestamp": "2026-11-27T13:38:42.561910+00:00"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "total_tokens": 11560,
+  "train_tokens": 10404,
+  "val_tokens": 1156,
+  "block_size": 64,
+  "vocab_size": 86
+}

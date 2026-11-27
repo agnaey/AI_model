@@ -1,0 +1,13 @@
+# Core free & open-source libraries (CPU-only PyTorch for 8 GB RAM)
+# Install PyTorch CPU wheel with:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+numpy
+pandas
+matplotlib
+scikit-learn
+django
+openpyxl
+pypdf
+jupyter
+pytest

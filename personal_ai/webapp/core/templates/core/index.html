@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal AI — 100% Local Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    main {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .chat-box {
+      height: 360px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+    .msg.user { background: #1d4ed8; align-self: flex-end; max-width: 85%; }
+    .msg.assistant { background: #334155; align-self: flex-start; max-width: 92%; }
+    .msg img.generated-img {
+      display: block;
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, textarea, select, button {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      padding: 8px 10px;
+    }
+    input, textarea, select { flex: 1; min-width: 120px; }
+    button {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      cursor: pointer;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+    button:hover { opacity: 0.92; }
+    button.secondary { background: #334155; border-color: #475569; }
+    .list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+    .item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 0.8rem;
+      max-height: 160px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Personal AI — 100% Free &amp; Local</h1>
+    <div class="row">
+      <span class="badge" id="hwBadge">Hardware: loading...</span>
+      <span class="badge" id="modelBadge">Model: loading...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Local Chat &amp; Conversation History</h2>
+      <div class="chat-box" id="chatBox"></div>
+      <div class="row">
+        <input id="chatInput" type="text" placeholder="Ask anything, do math, /py ..., /image sunset gradient, or /remember ..." />
+        <button onclick="sendChat()">Send</button>
+        <button class="secondary" onclick="clearChat()">Clear</button>
+      </div>
+
+      <h2>Restricted Python Sandbox</h2>
+      <textarea id="pyCode" rows="3" placeholder="import math&#10;print(math.sqrt(144))"></textarea>
+      <div class="row">
+        <button onclick="runPython()">Run Python</button>
+      </div>
+      <pre id="pyOut">Output will appear here.</pre>
+
+      <h2>Local File Search &amp; Workflows</h2>
+      <div class="row">
+        <input id="fileQuery" type="text" placeholder="Search workspace files..." />
+        <button onclick="searchFiles()">Search Files</button>
+        <button class="secondary" onclick="runDigest()">Memory Digest</button>
+      </div>
+      <pre id="fileOut">Search results or workflow output will appear here.</pre>
+    </section>
+
+    <section class="card">
+      <h2>Local Memory (SQLite + TF-IDF)</h2>
+      <div class="row">
+        <input id="factKey" type="text" placeholder="Key (e.g. goal)" />
+        <input id="factContent" type="text" placeholder="Fact content..." />
+        <button onclick="addFact()">Save</button>
+      </div>
+      <div class="row">
+        <input id="memQuery" type="text" placeholder="Search memory..." />
+        <button class="secondary" onclick="searchMemory()">Search</button>
+      </div>
+      <div class="list" id="memoryList"></div>
+
+      <h2>File Upload &amp; Excel/PDF Analysis</h2>
+      <div class="row">
+        <input id="uploadFile" type="file" accept=".txt,.md,.pdf,.csv,.xlsx" />
+        <button onclick="uploadFile()">Upload &amp; Analyze</button>
+      </div>
+      <pre id="uploadOut">Supports .txt, .md, .pdf, .csv, .xlsx</pre>
+
+      <h2>Model Selection &amp; Local Training</h2>
+      <div class="row">
+        <select id="modelSelect"></select>
+        <button onclick="selectModel()">Load</button>
+      </div>
+      <div class="row">
+        <input id="trainVersion" type="text" value="v2" placeholder="Version" />
+        <input id="trainIters" type="number" value="60" min="10" max="1000" />
+        <button onclick="trainModel()">Train / Fine-Tune</button>
+      </div>
+      <pre id="trainOut">Training logs will appear here.</pre>
+    </section>
+  </main>
+
+  <script>
+    async function refreshStatus() {
+      const res = await fetch('/api/status/');
+      const data = await res.json();
+      document.getElementById('hwBadge').textContent = `Device: ${data.hardware.device} | CPUs: ${data.hardware.cpu_count}`;
+      document.getElementById('modelBadge').textContent = data.model_metadata
+        ? `Model: ${data.model_metadata.model_name} (${data.model_metadata.version})`
+        : 'Model: none';
+      const sel = document.getElementById('modelSelect');
+      sel.innerHTML = '';
+      (data.available_models || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.path;
+        opt.textContent = `${m.filename} (${m.size_kb} KB)`;
+        if (m.path === data.active_checkpoint) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (data.training_logs && data.training_logs.length) {
+        document.getElementById('trainOut').textContent = JSON.stringify(data.training_logs.slice(-2), null, 2);
+      }
+    }
+
+    function appendChatMessage(role, content, imageUrl) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = content;
+      const matchedUrl = imageUrl || (role === 'assistant' && (content.match(/\/generated_images\/[A-Za-z0-9_.-]+\.png/) || [])[0]);
+      if (matchedUrl) {
+        const img = document.createElement('img');
+        img.className = 'generated-img';
+        img.src = matchedUrl;
+        img.alt = 'Generated local image';
+        div.appendChild(img);
+      }
+      box.appendChild(div);
+    }
+
+    async function refreshHistory() {
+      const res = await fetch('/api/history/');
+      const data = await res.json();
+      const box = document.getElementById('chatBox');
+      box.innerHTML = '';
+      (data.history || []).forEach(m => {
+        appendChatMessage(m.role, m.content, null);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = '';
+      const res = await fetch('/api/chat/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+      const data = await res.json();
+      await refreshHistory();
+      if (data.image_url) {
+        const box = document.getElementById('chatBox');
+        const lastMsg = box.lastElementChild;
+        if (lastMsg && !lastMsg.querySelector('img.generated-img')) {
+          const img = document.createElement('img');
+          img.className = 'generated-img';
+          img.src = data.image_url;
+          img.alt = 'Generated local image';
+          lastMsg.appendChild(img);
+          box.scrollTop = box.scrollHeight;
+        }
+      }
+      await refreshMemory();
+    }
+
+    async function clearChat() {
+      await fetch('/api/history/clear/', { method: 'POST', body: '{}' });
+      await refreshHistory();
+    }
+
+    async function refreshMemory() {
+      const res = await fetch('/api/memory/');
+      const data = await res.json();
+      renderMemoryList(data.facts || []);
+    }
+
+    function renderMemoryList(facts) {
+      const list = document.getElementById('memoryList');
+      list.innerHTML = '';
+      facts.forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const span = document.createElement('span');
+        const bold = document.createElement('b');
+        bold.textContent = f.fact_key;
+        span.appendChild(bold);
+        span.appendChild(document.createTextNode(`: ${f.content}`));
+        div.appendChild(span);
+        const btn = document.createElement('button');
+        btn.className = 'secondary';
+        btn.textContent = 'Del';
+        btn.onclick = async () => {
+          await fetch(`/api/memory/${f.id}/`, { method: 'DELETE' });
+          await refreshMemory();
+        };
+        div.appendChild(btn);
+        list.appendChild(div);
+      });
+    }
+
+    async function addFact() {
+      const fact_key = document.getElementById('factKey').value.trim();
+      const content = document.getElementById('factContent').value.trim();
+      if (!fact_key || !content) return;
+      await fetch('/api/memory/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fact_key, content })
+      });
+      document.getElementById('factKey').value = '';
+      document.getElementById('factContent').value = '';
+      await refreshMemory();
+    }
+
+    async function searchMemory() {
+      const q = document.getElementById('memQuery').value.trim();
+      if (!q) return refreshMemory();
+      const res = await fetch(`/api/memory/search/?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      renderMemoryList(data.facts || []);
+    }
+
+    async function uploadFile() {
+      const input = document.getElementById('uploadFile');
+      if (!input.files.length) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      const res = await fetch('/api/upload/', { method: 'POST', body: fd });
+      const data = await res.json();
+      document.getElementById('uploadOut').textContent = JSON.stringify(data, null, 2);
+      await refreshMemory();
+    }
+
+    async function runPython() {
+      const code = document.getElementById('pyCode').value;
+      const res = await fetch('/api/python/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      document.getElementById('pyOut').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function selectModel() {
+      const checkpoint_path = document.getElementById('modelSelect').value;
+      await fetch('/api/model/select/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkpoint_path })
+      });
+      await refreshStatus();
+    }
+
+    async function trainModel() {
+      const version = document.getElementById('trainVersion').value.trim() || 'v2';
+      const max_iters = parseInt(document.getElementById('trainIters').value || '60', 10);
+      document.getElementById('trainOut').textContent = 'Training in progress...';
+      const res = await fetch('/api/train/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version, max_iters })
+      });
+      const data = await res.json();
+      document.getElementById('trainOut').textContent = JSON.stringify(data.final_metrics || data, null, 2);
+      await refreshStatus();
+    }
+
+    async function searchFiles() {
+      const q = document.getElementById('fileQuery').value.trim();
+      const res = await fetch(`/api/files/search/?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      document.getElementById('fileOut').textContent = JSON.stringify(data.matches, null, 2);
+    }
+
+    async function runDigest() {
+      const res = await fetch('/api/workflow/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflow: 'memory_digest' })
+      });
+      const data = await res.json();
+      document.getElementById('fileOut').textContent = JSON.stringify(data, null, 2);
+    }
+
+    refreshStatus();
+    refreshHistory();
+    refreshMemory();
+  </script>
+</body>
+</html>
